@@ -7,7 +7,7 @@ import { ImportModal } from "./import-modal";
 import { t } from "./i18n";
 import { modules } from "./modules";
 import { normalizeOffer, offerEvents, openLock } from "./offer";
-import { newPairing, openSealed } from "./pairing";
+import { newPairing, openSealed, restorePairing, savePairing } from "./pairing";
 import { foldTradePropertiesOnPhone } from "./phone-fold";
 import { keyFromProperties, OVERVIEW_KEY } from "./plan";
 import { appLink, isValidTimeZone } from "./render";
@@ -18,6 +18,8 @@ import type { ApiDayNote, ApiTrade, JournalResponse } from "./types";
 const TOKEN_PATTERN = /^tsr_[A-Z0-9]{20,64}$/;
 /** A one-click connection waits this long for the trader's approval (sign-up and email included). */
 const PAIRING_LIFETIME = 2 * 3600 * 1000;
+/** Where a pairing waiting for approval survives Obsidian being closed by the system. */
+const PAIRING_SECRET_ID = "tradoshi-pairing";
 /** An automatic sync downloads the whole journal at least this often. */
 const FULL_SYNC_EVERY = 24 * 3600 * 1000;
 
@@ -113,6 +115,14 @@ export default class TradoshiPlugin extends Plugin {
 		this.register(() => {
 			if (this.pairingTimer !== null) window.clearTimeout(this.pairingTimer);
 		});
+		// Back from the browser: a phone pauses the timers of an app in the background, so the
+		// pairing is checked at once instead of waiting for a timer that may never run.
+		this.registerDomEvent(activeDocument, "visibilitychange", () => {
+			if (activeDocument.visibilityState === "visible" && this.pairing) this.schedulePairing(0);
+		});
+		this.registerDomEvent(window, "focus", () => {
+			if (this.pairing) this.schedulePairing(0);
+		});
 
 		for (const m of modules()) m.load(this);
 
@@ -126,6 +136,7 @@ export default class TradoshiPlugin extends Plugin {
 				void this.saveSettings().then(() => this.openDashboard());
 			}
 			if (this.settings.syncOnStartup && this.getToken()) void this.sync(false);
+			void this.resumePairing();
 		});
 		this.scheduleAutoSync();
 	}
@@ -243,6 +254,12 @@ export default class TradoshiPlugin extends Plugin {
 				return;
 			}
 			this.pairing = { id: pairing.id, key: pairing.privateKey, started: Date.now() };
+			try {
+				this.app.secretStorage.setSecret(PAIRING_SECRET_ID, await savePairing(pairing.id, pairing.privateKey, this.pairing.started));
+			} catch (e) {
+				// Kept in memory only: the connection still works if Obsidian stays open.
+				console.error("Tradoshi pairing", e);
+			}
 			window.open(appLink(renderContext(this.settings), campaign, "params", `section=obsidian&obsidian_pair=${pairing.id}&obsidian_key=${pairing.publicKey}`));
 			new Notice(`Tradoshi: ${t("nPairWaiting")}`, 10000);
 			this.refreshDashboards();
@@ -257,7 +274,7 @@ export default class TradoshiPlugin extends Plugin {
 			return;
 		}
 		this.app.secretStorage.setSecret(this.settings.tokenSecret || TOKEN_SECRET_ID, "");
-		this.pairing = null;
+		this.clearPairing();
 		this.settings.offer = null;
 		this.settings.lastSync = null;
 		await this.saveSettings();
@@ -268,6 +285,35 @@ export default class TradoshiPlugin extends Plugin {
 	/** A connection started from this vault is waiting for the trader's approval. */
 	pairingPending(): boolean {
 		return this.pairing !== null;
+	}
+
+	/** Ends the pairing in memory and in secret storage. */
+	private clearPairing(): void {
+		this.pairing = null;
+		this.app.secretStorage.setSecret(PAIRING_SECRET_ID, "");
+	}
+
+	/**
+	 * Picks up a pairing started before Obsidian was closed: on a phone, the system can close
+	 * it while the trader approves the vault in the browser.
+	 */
+	private async resumePairing(): Promise<void> {
+		if (this.pairing) return;
+		const saved = this.app.secretStorage.getSecret(PAIRING_SECRET_ID);
+		if (!saved) return;
+		if (this.getToken()) {
+			this.clearPairing();
+			return;
+		}
+		const restored = await restorePairing(saved, Date.now(), PAIRING_LIFETIME);
+		if (!restored) {
+			this.clearPairing();
+			return;
+		}
+		if (this.pairing) return;
+		this.pairing = restored;
+		this.refreshDashboards();
+		this.schedulePairing(0);
 	}
 
 	private schedulePairing(delay: number): void {
@@ -281,7 +327,7 @@ export default class TradoshiPlugin extends Plugin {
 		if (!pairing) return;
 		const age = Date.now() - pairing.started;
 		if (age > PAIRING_LIFETIME) {
-			this.pairing = null;
+			this.clearPairing();
 			new Notice(`Tradoshi: ${t("nPairExpired")}`, 10000);
 			this.refreshDashboards();
 			return;
@@ -291,7 +337,7 @@ export default class TradoshiPlugin extends Plugin {
 			if (answer.status === "ready") {
 				const token = (await openSealed(pairing.key, answer.sealed)).trim();
 				if (this.pairing !== pairing) return;
-				this.pairing = null;
+				this.clearPairing();
 				if (TOKEN_PATTERN.test(token)) await this.useToken(token);
 				else new Notice(`Tradoshi: ${t("nBadLink")}`);
 				return;
@@ -306,6 +352,7 @@ export default class TradoshiPlugin extends Plugin {
 
 	/** Keeps the access token of this vault, then brings the journal in. */
 	private async useToken(token: string): Promise<void> {
+		if (this.pairing) this.clearPairing();
 		this.app.secretStorage.setSecret(TOKEN_SECRET_ID, token);
 		this.settings.tokenSecret = TOKEN_SECRET_ID;
 		this.settings.lastSync = null;

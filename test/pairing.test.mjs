@@ -31,3 +31,27 @@ test("another vault cannot open it", async () => {
 	const sealed = Buffer.from(await webcrypto.subtle.encrypt({ name: "RSA-OAEP" }, key, new TextEncoder().encode("tsr_X"))).toString("base64");
 	await assert.rejects(() => P.openSealed(other.privateKey, sealed));
 });
+
+test("a pairing saved before Obsidian is closed opens the token after a restart", async () => {
+	const pairing = await P.newPairing();
+	const started = Date.now();
+	const saved = await P.savePairing(pairing.id, pairing.privateKey, started);
+	const restored = await P.restorePairing(saved, started + 5 * 60000, 2 * 3600000);
+	assert.equal(restored.id, pairing.id);
+	assert.equal(restored.started, started);
+	const key = await webcrypto.subtle.importKey("spki", P.fromBase64(pairing.publicKey), { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
+	const token = "tsr_ABCDEFGHJKMNPQRSTUVWXYZ23456789ABCDEFGHJKMNPQRSTUVW";
+	const sealed = Buffer.from(await webcrypto.subtle.encrypt({ name: "RSA-OAEP" }, key, new TextEncoder().encode(token))).toString("base64");
+	assert.equal(await P.openSealed(restored.key, sealed), token);
+});
+
+test("a saved pairing is dropped when it is too old, unreadable or missing", async () => {
+	const pairing = await P.newPairing();
+	const started = Date.now();
+	const saved = await P.savePairing(pairing.id, pairing.privateKey, started);
+	assert.equal(await P.restorePairing(saved, started + 3 * 3600000, 2 * 3600000), null);
+	assert.equal(await P.restorePairing("not json", started, 2 * 3600000), null);
+	assert.equal(await P.restorePairing(JSON.stringify({ id: "x", key: "y", started }), started, 2 * 3600000), null);
+	assert.equal(await P.restorePairing(null, started, 2 * 3600000), null);
+	assert.equal(await P.restorePairing("", started, 2 * 3600000), null);
+});
