@@ -1,0 +1,14 @@
+/* Custom calculation cards */
+.tradoshi-calc-icons { display: flex; align-items: center; gap: var(--size-2-1); }
+.tradoshi-dash .tradoshi-calc-top { margin-bottom: var(--size-2-2); }
+.tradoshi-dash .tradoshi-calc-count { font-size: var(--font-ui-smaller); }
+.tradoshi-dash .tradoshi-calc-formula { font-family: var(--font-monospace); font-size: var(--font-ui-smaller); color: var(--text-muted); margin: 0 0 var(--size-4-2); overflow-wrap: anywhere; }
+.tradoshi-dash .tradoshi-calc-table tr.is-current td { font-weight: var(--font-semibold); }
+.tradoshi-dash .tradoshi-calc-note { margin: var(--size-2-3) 0 0; }
+.tradoshi-calc-modal .tradoshi-calc-formula-setting { flex-wrap: wrap; }
+.tradoshi-calc-modal .tradoshi-calc-formula-setting .setting-item-info { flex: 1 1 100%; }
+.tradoshi-calc-modal .tradoshi-calc-formula-setting .setting-item-control { flex: 1 1 100%; margin-top: var(--size-4-2); }
+.tradoshi-calc-modal .tradoshi-calc-input { width: 100%; font-family: var(--font-monospace); }
+.tradoshi-calc-modal .tradoshi-calc-status { margin: 0 0 var(--size-4-2); font-size: var(--font-ui-small); color: var(--text-muted); overflow-wrap: anywhere; }
+.tradoshi-calc-modal .tradoshi-calc-status.is-error { color: var(--text-error); }
+.tradoshi-calc-modal .tradoshi-calc-error { font-size: var(--font-ui-small); }

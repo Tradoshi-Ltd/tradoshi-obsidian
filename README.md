@@ -14,6 +14,7 @@ In Obsidian, open **Settings → Community plugins → Browse**, search for **Tr
 - **Widgets you turn on, off and order** (Customize): key figures compared with the period before, equity curve, P&L calendar that opens each day, discipline and cost of each mistake, setups, emotions, days of the week, latest trades, and more.
 - **Advanced analytics**: Sharpe and Calmar ratios, payoff, streaks, holding times, drawdown curve and time under water, P&L by day and trade by trade, long against short, results by hour with your best hours, rolling win rate and rolling average win and loss, results by symbol and by tag, year heatmap, weekly summary and a trading score that shows how it is built.
 - **Periods and filters**: 7, 30 or 90 days, this month, this year or all time; one account or all; symbols, setups, tags to require or leave out, side and outcome.
+- **Custom calculations**: cards that add up a formula of your own over the trades you choose (all of them, some symbols, a tag or a property you added to your notes), by year or by month, with the detail of each period. A transaction tax on shares, a fee, the lots you traded: one card per calculation. Formulas use entry, exit, volume, P&L, commission, swap, R multiple and an optional contract size, with + - * / and parentheses.
 - **Goals**: a result for the month, a loss limit for the day, and goals of your own (result, number of trades, win rate, average R or trades reviewed, each day, week or month, at least or at most, on one account or all).
 - **Tools**: quick links, trades to review, missed trades, position size calculator, a pinned note (your plan, your rules), recent items, privacy mode that blurs every amount for a screenshot.
 
@@ -73,7 +74,7 @@ The plugin follows the [Tradoshi pricing page](https://tradoshi.com/en/pricing).
 | Plan | In Obsidian |
 |------|-------------|
 | **No account** | Up to 20 trades imported from a statement, with the free features below |
-| **Free** | The dashboard and its analytics, the calendar, the trade card and your review of each trade, the trade log and its gallery, trades by hand (executed and missed), statement and Excel imports, the figures of day reports and of weekly to yearly reviews, setups and playbooks, accounts, the position size calculator, quick links, privacy mode, navigation |
+| **Free** | The dashboard and its analytics, the calendar, the trade card and your review of each trade, the trade log and its gallery, trades by hand (executed and missed), statement and Excel imports, the figures of day reports and of weekly to yearly reviews, setups and playbooks, accounts, custom calculation cards, the position size calculator, quick links, privacy mode, navigation |
 | **Essential** | Sync with Tradoshi: your trades arrive on their own, from your brokers and from the app. The written check-in and the questions of your day and period reviews, the discipline card, your goals and review streaks |
 | **Pro** | Prop firm challenge tracking, backtest trades |
 | **Premium** | Session mode and the trade gate |

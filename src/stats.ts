@@ -30,6 +30,9 @@ export interface DashTrade {
 	takeProfit: number | null;
 	/** Commission and swap, as written in the note (a cost is negative). */
 	fees: number;
+	/** Each of them, 0 when not written. */
+	commission: number;
+	swap: number;
 	/** The trader's own grade of the trade, when given. */
 	rating: number | null;
 	broker: string | null;

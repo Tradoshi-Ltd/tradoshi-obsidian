@@ -93,6 +93,8 @@
 
 /* Equity curve */
 .tradoshi-chart { width: 100%; height: auto; display: block; }
+/* A chart names itself for screen readers (aria-label on the svg); Obsidian shows an aria-label as a tooltip, and its tooltip expects an HTML element, not an svg. */
+svg:is(.tradoshi-chart, .tradoshi-spark, .tradoshi-pf-chart, .tradoshi-tc-ladder, .tradoshi-xscore-ring) { --no-tooltip: true; }
 .tradoshi-chart .tradoshi-grid { stroke: var(--background-modifier-border); stroke-width: 1; }
 .tradoshi-chart .tradoshi-zero { stroke: var(--text-faint); stroke-dasharray: 4 4; }
 .tradoshi-chart .tradoshi-axis { fill: var(--text-faint); font-size: 13px; }

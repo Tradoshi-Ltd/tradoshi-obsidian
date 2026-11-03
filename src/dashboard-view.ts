@@ -12,7 +12,7 @@ import { FREE_IMPORT_LIMIT } from "./import-modal";
 import { lockPanel, showable } from "./offer";
 import { guideLink } from "./render";
 import { mainCurrency } from "./stats";
-import { resolveLayout } from "./widgets/registry";
+import { resolveLayout, widgetsFor } from "./widgets/registry";
 import { cardTitle, type WidgetContext } from "./widgets/types";
 import type TradoshiPlugin from "./main";
 
@@ -127,7 +127,7 @@ export class DashboardView extends ItemView {
 			openDay: (day) => this.openDay(day),
 		};
 		const grid = root.createDiv({ cls: "tradoshi-grid12" });
-		for (const { widget, on } of resolveLayout(this.plugin.settings.layout)) {
+		for (const { widget, on } of resolveLayout(this.plugin.settings.layout, widgetsFor(this.plugin))) {
 			if (!on) continue;
 			const card = grid.createDiv({ cls: `tradoshi-card tradoshi-w-${widget.size}`, attr: { "data-widget": widget.id } });
 			if (widget.plan && !showable(this.plugin, widget.plan)) {

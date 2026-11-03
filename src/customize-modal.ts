@@ -2,7 +2,7 @@ import { Modal, Setting, type App } from "obsidian";
 import { t } from "./i18n";
 import type TradoshiPlugin from "./main";
 import { planName } from "./offer";
-import { resolveLayout, type LayoutItem } from "./widgets/registry";
+import { resolveLayout, widgetsFor, type LayoutItem } from "./widgets/registry";
 
 /** Which widgets the dashboard shows, and in which order. Saved at each change. */
 export class CustomizeModal extends Modal {
@@ -14,7 +14,7 @@ export class CustomizeModal extends Modal {
 		private readonly onChange: () => void,
 	) {
 		super(app);
-		this.items = resolveLayout(plugin.settings.layout).map(({ widget, on }) => ({ id: widget.id, on }));
+		this.items = resolveLayout(plugin.settings.layout, widgetsFor(plugin)).map(({ widget, on }) => ({ id: widget.id, on }));
 	}
 
 	onOpen(): void {
@@ -33,7 +33,7 @@ export class CustomizeModal extends Modal {
 		el.empty();
 		el.createEl("p", { cls: "setting-item-description", text: t("customizeHint") });
 		// A widget of a paid plan carries its name, as on the pricing page.
-		const titles = new Map(resolveLayout([]).map(({ widget }) => [widget.id, widget.plan ? `${widget.title()} · ${planName(widget.plan)}` : widget.title()]));
+		const titles = new Map(resolveLayout([], widgetsFor(this.plugin)).map(({ widget }) => [widget.id, widget.plan ? `${widget.title()} · ${planName(widget.plan)}` : widget.title()]));
 		this.items.forEach((item, i) => {
 			new Setting(el)
 				.setName(titles.get(item.id) ?? item.id)
@@ -60,7 +60,7 @@ export class CustomizeModal extends Modal {
 		});
 		new Setting(el).addButton((b) =>
 			b.setButtonText(t("resetLayout")).onClick(() => {
-				this.items = resolveLayout([]).map(({ widget, on }) => ({ id: widget.id, on }));
+				this.items = resolveLayout([], widgetsFor(this.plugin)).map(({ widget, on }) => ({ id: widget.id, on }));
 				void this.save().then(() => this.draw());
 			}),
 		);
